@@ -224,10 +224,24 @@ h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); margin-bottom: 1rem; }
 .profile__nav a { color: var(--gold); }
 
 /* Lightbox */
-.lightbox { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(0, 0, 0, .92); opacity: 0; visibility: hidden; transition: .3s; padding: 4rem 1rem 2rem; }
+.lightbox { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(5, 2, 8, .96); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: .3s; padding: 4rem 1rem 2rem; }
 .lightbox.open { opacity: 1; visibility: visible; }
 .lightbox__stage img, .lightbox__stage video { max-height: 86vh; max-width: 92vw; border-radius: 14px; }
-.lightbox__close { position: absolute; top: 1rem; right: 1.2rem; font-size: 2.4rem; color: #fff; }
+.lightbox__close { position: absolute; top: 1rem; right: 1.2rem; z-index: 3; font-size: 2.4rem; color: #fff; }
+.lightbox__stage { display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.lightbox__stage img, .lightbox__stage video { max-height: 80vh; }
+.lightbox__caption { font-size: .9rem; color: var(--muted); text-align: center; }
+.lightbox__caption a { color: var(--purple-2); }
+.lightbox__arrow { position: absolute; top: 50%; z-index: 3; width: 56px; height: 56px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; line-height: 1; padding-bottom: 6px; color: var(--gold); background: rgba(11, 7, 16, .75); border: 1px solid rgba(244, 194, 79, .55); transition: background .25s, color .25s, transform .25s; }
+.lightbox__arrow:hover { background: var(--gold); color: #1b0f05; transform: scale(1.08); }
+.lightbox__arrow--prev { left: clamp(.6rem, 3vw, 2.5rem); }
+.lightbox__arrow--next { right: clamp(.6rem, 3vw, 2.5rem); }
+.lightbox.single .lightbox__arrow { display: none; }
+.lightbox__count { position: absolute; top: 1.6rem; left: 50%; transform: translateX(-50%); font-size: .8rem; letter-spacing: .2em; color: var(--gold); }
+@media (max-width: 640px) {
+  .lightbox__arrow { width: 44px; height: 44px; margin-top: -22px; font-size: 1.9rem; top: auto; bottom: 1.2rem; }
+  .lightbox__stage img, .lightbox__stage video { max-height: 72vh; }
+}
 
 /* Reveal */
 .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s ease; }

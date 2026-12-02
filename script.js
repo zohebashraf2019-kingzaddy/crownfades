@@ -135,7 +135,7 @@ function renderProfile(b) {
       <a href="#/barber/${next.id}">${next.name} →</a>
     </div>`;
   panel.querySelectorAll('[data-lb]').forEach(el =>
-    el.addEventListener('click', () => openLightbox(b.portfolio[+el.dataset.lb])));
+    el.addEventListener('click', () => openLightbox(b.portfolio, +el.dataset.lb)));
   panel.scrollTop = 0;
 }
 
@@ -168,26 +168,59 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) closeProfile();
 });
 
-/* ---------- Lightbox ---------- */
+/* ---------- Lightbox (gallery with prev / next) ---------- */
 const lb = document.getElementById('lightbox');
 const lbStage = document.getElementById('lbStage');
-function openLightbox(item) {
+const lbCount = document.getElementById('lbCount');
+let lbList = [], lbIndex = 0;
+
+function showLightboxItem() {
+  const item = lbList[lbIndex];
   lbStage.innerHTML = item.type === 'video'
     ? `<video src="${item.src}" poster="${item.poster || ''}" controls autoplay playsinline></video>`
     : `<img src="${item.src}" alt="${item.alt || ''}" />`;
+  if (item.caption) lbStage.insertAdjacentHTML('beforeend', `<p class="lightbox__caption">${item.caption}</p>`);
+  const multi = lbList.length > 1;
+  lb.classList.toggle('single', !multi);
+  lbCount.textContent = multi ? `${lbIndex + 1} / ${lbList.length}` : '';
+}
+function openLightbox(list, index = 0) {
+  lbList = Array.isArray(list) ? list : [list];
+  lbIndex = index;
+  showLightboxItem();
   lb.classList.add('open');
   lb.setAttribute('aria-hidden', 'false');
+}
+function stepLightbox(dir) {
+  if (lbList.length < 2) return;
+  lbIndex = (lbIndex + dir + lbList.length) % lbList.length;
+  showLightboxItem();
 }
 function closeLightbox() {
   lb.classList.remove('open');
   lb.setAttribute('aria-hidden', 'true');
   lbStage.innerHTML = '';
 }
-lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('[data-lb-close]')) closeLightbox(); });
+lb.addEventListener('click', e => {
+  if (e.target.closest('[data-lb-prev]')) return stepLightbox(-1);
+  if (e.target.closest('[data-lb-next]')) return stepLightbox(1);
+  if (e.target === lb || e.target.closest('[data-lb-close]')) closeLightbox();
+});
+/* swipe on phones */
+let touchX = null;
+lb.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
+  touchX = null;
+});
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (lb.classList.contains('open')) closeLightbox();
-  else if (profile.classList.contains('open')) closeProfile();
+  if (lb.classList.contains('open')) {
+    if (e.key === 'ArrowRight') return stepLightbox(1);
+    if (e.key === 'ArrowLeft') return stepLightbox(-1);
+    if (e.key === 'Escape') return closeLightbox();
+  } else if (e.key === 'Escape' && profile.classList.contains('open')) closeProfile();
 });
 
 /* ---------- Reels ---------- */
@@ -199,7 +232,22 @@ reelRow.innerHTML = REELS.map((r, i) => `
     <span class="reel__label">${r.label}</span>
   </button>`).join('');
 reelRow.querySelectorAll('[data-reel]').forEach(el =>
-  el.addEventListener('click', () => openLightbox({ type: 'video', ...REELS[+el.dataset.reel] })));
+  el.addEventListener('click', () =>
+    openLightbox(REELS.map(r => ({ type: 'video', ...r, caption: r.label })), +el.dataset.reel)));
+
+/* Culture gallery */
+const cultureFigs = [...document.querySelectorAll('.culture__grid figure')];
+const cultureItems = cultureFigs.map(f => {
+  const v = f.querySelector('video'), img = f.querySelector('img');
+  const caption = f.querySelector('figcaption').innerHTML;
+  return v ? { type: 'video', src: v.getAttribute('src'), poster: v.getAttribute('poster'), caption }
+           : { type: 'img', src: img.getAttribute('src'), alt: img.alt, caption };
+});
+cultureFigs.forEach((f, i) => {
+  const media = f.querySelector('img, video');
+  media.style.cursor = 'zoom-in';
+  media.addEventListener('click', () => openLightbox(cultureItems, i));
+});
 
 /* Autoplay muted previews when in view (reels, culture video) */
 const vidObs = new IntersectionObserver(entries => {
