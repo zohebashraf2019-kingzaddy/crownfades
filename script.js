@@ -235,6 +235,47 @@ reelRow.querySelectorAll('[data-reel]').forEach(el =>
   el.addEventListener('click', () =>
     openLightbox(REELS.map(r => ({ type: 'video', ...r, caption: r.label })), +el.dataset.reel)));
 
+/* ---------- Gallery ----------
+   To add photos: drop them in assets/gallery/ (or anywhere in assets/)
+   and add a line below. cat = 'cuts' | 'studio' | 'barbers'          */
+const GALLERY = [
+  { src: 'assets/img/shop-panorama.webp', alt: 'Crown Culture studio under the purple hex lights', cat: 'studio', wide: true },
+  { src: 'assets/img/beard-fade.webp', alt: 'Skin fade with sculpted beard', cat: 'cuts' },
+  { src: 'assets/barbers/cb.webp', alt: 'CB Bernal detailing a beard', cat: 'barbers' },
+  { src: 'assets/img/razor-lineup.webp', alt: 'Straight razor hairline lineup', cat: 'cuts' },
+  { src: 'assets/barbers/saul.webp', alt: 'Saul Bernal cutting a curly taper', cat: 'barbers' },
+  { src: 'assets/img/shop-floor.webp', alt: 'Barbers at work on the Crown Culture floor', cat: 'studio' },
+  { src: 'assets/img/beard-trim.webp', alt: 'Beard trim with a gold trimmer', cat: 'cuts' },
+  { src: 'assets/barbers/rigo.webp', alt: 'Rigo Cardenas shaping a beard', cat: 'barbers' },
+  { src: 'assets/img/saul-taper.webp', alt: 'Fade with a textured top', cat: 'cuts' },
+  { src: 'assets/barbers/ubaldo.webp', alt: 'Ubaldo Ramos cutting curly hair', cat: 'barbers' },
+  { src: 'assets/barbers/jose.webp', alt: 'Jose "Chema" Duarte finishing a fade', cat: 'barbers' },
+  { src: 'assets/barbers/bladimir.webp', alt: 'Bladimir Lemus shaping a cut', cat: 'barbers' },
+  { src: 'assets/barbers/gerbert.webp', alt: 'Gerbert Padilla working a skin fade', cat: 'barbers' }
+];
+const GALLERY_CATS = [['all', 'All'], ['cuts', 'Fresh Cuts'], ['barbers', 'Barbers at Work'], ['studio', 'The Studio']];
+const galleryGrid = document.getElementById('galleryGrid');
+const galleryFilters = document.getElementById('galleryFilters');
+let galleryCat = 'all';
+function renderGallery() {
+  const items = GALLERY.filter(g => galleryCat === 'all' || g.cat === galleryCat);
+  galleryGrid.innerHTML = items.map((g, i) => `
+    <button class="gallery__item${g.wide && galleryCat === 'all' ? ' gallery__item--wide' : ''}" data-g="${i}" aria-label="View photo: ${g.alt}">
+      <img src="${g.src}" alt="${g.alt}" loading="lazy" />
+    </button>`).join('');
+  galleryGrid.querySelectorAll('[data-g]').forEach(el =>
+    el.addEventListener('click', () => openLightbox(items.map(g => ({ type: 'img', ...g, caption: g.alt })), +el.dataset.g)));
+}
+galleryFilters.innerHTML = GALLERY_CATS.map(([k, label]) =>
+  `<button class="chip${k === 'all' ? ' active' : ''}" data-cat="${k}">${label}</button>`).join('');
+galleryFilters.addEventListener('click', e => {
+  const c = e.target.closest('[data-cat]'); if (!c) return;
+  galleryCat = c.dataset.cat;
+  galleryFilters.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+  renderGallery();
+});
+renderGallery();
+
 /* Culture gallery */
 const cultureFigs = [...document.querySelectorAll('.culture__grid figure')];
 const cultureItems = cultureFigs.map(f => {
